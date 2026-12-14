@@ -26,11 +26,29 @@ const f2l = new Fido2Lib({
 
 
 const app = express();
+const session = require("express-session");
+
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: true,
+    cookie: function (req) {
+        const match = req.url.match(/^\/([^/]+)/);
+        return {
+            path: match ? '/' + match[1] : '/',
+            httpOnly: true,
+            secure: req.secure || false,
+            maxage: 10000,
+        }
+    }
+}))
+
+
 app.use(cors({
     origin: "http://localhost:5174"
 }))
 app.use(express.json());
-const jwt = require("jsonwebtoken");
+
 
 
 
@@ -185,20 +203,8 @@ app.post('/login/verify', async (req, res) => {
 
     fs.writeFileSync("credentials.json", JSON.stringify(storedCredentials, null, 2), "utf-8");
 
-    const jwtPayload = {
-        sub: currentCredential.userId
-    }
 
-    const signingOptions = {
-        algorithm: "HS256",
-        expiresIn: "15m",
-        issuer: "my-service",
-        audience: "my-service-api"
-    }
-
-    const signedToken = jwt.sign(jwtPayload, process.env.JWT_SECRET, signingOptions)
-
-    return res.status(200).json({ token: signedToken });
+    return res.status(204).send();
 })
 
 app.listen(2026, () => {

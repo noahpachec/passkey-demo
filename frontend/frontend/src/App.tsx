@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 import './App.css'
 
 function App() {
-  const [regOptions, setRegOptions] = useState(null)
-  const [authOptions, setAuthOptions] = useState(null)
+  const [regOptions, setRegOptions] = useState(null);
+  const [authOptions, setAuthOptions] = useState(null);
 
 
   async function register() {
@@ -94,9 +94,6 @@ function App() {
         console.error("Could not authenticate")
       }
 
-      const signedToken = await loginVerifyResponse.json();
-
-      console.log(signedToken);
 
 
     } catch (error) {
