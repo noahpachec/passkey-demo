@@ -5,6 +5,7 @@ import './App.css'
 function App() {
   const [regOptions, setRegOptions] = useState(null);
   const [authOptions, setAuthOptions] = useState(null);
+  const [sessionStatus, setSessionStatus] = useState("Checking...")
 
 
   async function register() {
@@ -72,13 +73,14 @@ function App() {
       })
 
       if (!credential) {
-        console.error("Authentication failed") 
+        throw new Error("Authentication failed")
       }
 
       console.log(result.authenticationId);
       
       const loginVerifyResponse = await fetch('http://localhost:2026/login/verify', {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json"
         },
@@ -90,16 +92,36 @@ function App() {
 
       console.log(loginVerifyResponse);
 
-      if (!loginVerifyResponse) {
-        console.error("Could not authenticate")
+      if (!loginVerifyResponse.ok) {
+        throw new Error("Could not authenticate")
       }
 
-
+      await checkSessionStatus();
 
     } catch (error) {
       console.error(error);
     }
   }
+
+  async function checkSessionStatus() {
+    try {
+      const response = await fetch('http://localhost:2026/session', {
+        credentials: "include"
+      });
+
+
+      const result = await response.json();
+
+      setSessionStatus(result.authenticated ? "Authenticated" : "Unauthenticated");
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  useEffect(() => {
+    checkSessionStatus();
+  }, []);
+
 
   return (
     <>
@@ -111,6 +133,7 @@ function App() {
         <button onClick={() => authenticate()}>click to authenticate</button>
         {authOptions && <pre className="counter">{JSON.stringify(authOptions, null, 2)}</pre>}
 
+        <p>Session Status: {sessionStatus ?? "Not authenticated"}</p>
       </section>
     </>
   )

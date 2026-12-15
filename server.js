@@ -31,21 +31,13 @@ const session = require("express-session");
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
-    cookie: function (req) {
-        const match = req.url.match(/^\/([^/]+)/);
-        return {
-            path: match ? '/' + match[1] : '/',
-            httpOnly: true,
-            secure: req.secure || false,
-            maxage: 10000,
-        }
-    }
-}))
+    saveUninitialized: false
+}));
 
 
 app.use(cors({
-    origin: "http://localhost:5174"
+    origin: "http://localhost:5174",
+    credentials: true
 }))
 app.use(express.json());
 
@@ -58,6 +50,11 @@ const pendingRegistrations = new Map();
 const pendingAuthentications =  new Map();
 
 
+app.get('/session', (req, res) => {
+    return res.status(200).json({
+        authenticated: !!req.session.user
+    })
+})
 
 app.post('/register/options', async (req, res) => {
 
@@ -203,6 +200,8 @@ app.post('/login/verify', async (req, res) => {
 
     fs.writeFileSync("credentials.json", JSON.stringify(storedCredentials, null, 2), "utf-8");
 
+    req.session.user = currentCredential.userId;
+    console.log('Session Set')
 
     return res.status(204).send();
 })
