@@ -118,6 +118,14 @@ function App() {
     }
   }
 
+  async function getProtectedEndpoint() {
+    try {
+
+    } catch (error) {
+      
+    }
+  }
+
   useEffect(() => {
     checkSessionStatus();
   }, []);
@@ -134,6 +142,8 @@ function App() {
         {authOptions && <pre className="counter">{JSON.stringify(authOptions, null, 2)}</pre>}
 
         <p>Session Status: {sessionStatus ?? "Not authenticated"}</p>
+
+        <h6>{}</h6>
       </section>
     </>
   )

@@ -205,6 +205,10 @@ app.post('/login/verify', async (req, res) => {
     return res.status(204).send();
 })
 
+app.get('/protected', requireAuth, (req, res) => {
+    return res.status(200).json({ message: "You have access" })
+})
+
 app.listen(2026, () => {
     console.log("server is running mate")
     console.log("JWT secret loaded:", !!process.env.SESSION_SECRET);
