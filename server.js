@@ -3,9 +3,8 @@ const { Fido2Lib } = require("fido2-lib");
 const cors = require('cors');
 const { randomUUID, sign } = require('node:crypto');
 const fs = require('fs');
-const { json } = require('body-parser');
-const { buffer } = require('node:stream/consumers');
-const { randomBytes } = require("node:crypto");
+const session = require("express-session");
+const MemoryStore = require("memorystore")(session);
 
 
 
@@ -26,12 +25,15 @@ const f2l = new Fido2Lib({
 
 
 const app = express();
-const session = require("express-session");
 
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    store: new MemoryStore({
+        checkPeriod: 12 * 60 * 60 * 1000 // 12 hrs
+    }),
+    cookie: { maxAge: 24 * 60 * 60 * 1000 } // 24 hrs
 }));
 
 
@@ -44,10 +46,9 @@ app.use(express.json());
 
 
 
-
-
 const pendingRegistrations = new Map();
 const pendingAuthentications =  new Map();
+
 
 
 app.get('/session', (req, res) => {
@@ -201,12 +202,10 @@ app.post('/login/verify', async (req, res) => {
     fs.writeFileSync("credentials.json", JSON.stringify(storedCredentials, null, 2), "utf-8");
 
     req.session.user = currentCredential.userId;
-    console.log('Session Set')
-
     return res.status(204).send();
 })
 
 app.listen(2026, () => {
     console.log("server is running mate")
-    console.log("JWT secret loaded:", !!process.env.JWT_SECRET);
+    console.log("JWT secret loaded:", !!process.env.SESSION_SECRET);
 });

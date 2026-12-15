@@ -16,6 +16,7 @@
     "fido2-lib": "^4.0.2",
     "fs": "^0.0.1-security",
     "jsonwebtoken": "^9.0.3",
+    "memorystore": "^1.6.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -58,3 +58,5 @@ class SessionStore {
         clearInterval(this.cleanupTimer);
     }
 } 
+
+export default SessionStore;
