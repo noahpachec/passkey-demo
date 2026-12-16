@@ -6,6 +6,9 @@ const fs = require('fs');
 const session = require("express-session");
 const MemoryStore = require("memorystore")(session);
 
+const requireAuth = require('./middleware/middleware.js');
+
+
 
 
 // could also use one or more of the options below,
@@ -195,7 +198,7 @@ app.post('/login/verify', async (req, res) => {
         assertionExpectations
     );
 
-    console.log(authResult.authnrData);
+    // console.log(authResult.authnrData);
 
     currentCredential.counter = authResult.authnrData.get("counter");
 
@@ -208,6 +211,20 @@ app.post('/login/verify', async (req, res) => {
 app.get('/protected', requireAuth, (req, res) => {
     return res.status(200).json({ message: "You have access" })
 })
+
+app.post('/logout', async (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            return res.status(500).json({
+                error: "Could not destroy session"
+            });
+        }
+
+        res.clearCookie("connect.sid");
+        
+        return res.status(204).send();
+    });
+});
 
 app.listen(2026, () => {
     console.log("server is running mate")

@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 
 import './App.css'
 
+
 function App() {
   const [regOptions, setRegOptions] = useState(null);
   const [authOptions, setAuthOptions] = useState(null);
   const [sessionStatus, setSessionStatus] = useState("Checking...")
+  const [protectedEndpointAccess, setProtectedEndpointAccess] = useState("Checking...")
 
 
   async function register() {
@@ -97,6 +99,7 @@ function App() {
       }
 
       await checkSessionStatus();
+      await checkProtectedEndpoint();
 
     } catch (error) {
       console.error(error);
@@ -113,21 +116,54 @@ function App() {
       const result = await response.json();
 
       setSessionStatus(result.authenticated ? "Authenticated" : "Unauthenticated");
+
+      
     } catch (error) {
       console.error(error)
     }
   }
 
-  async function getProtectedEndpoint() {
+  async function checkProtectedEndpoint() {
     try {
+      const response = await fetch('http://localhost:2026/protected', {
+        credentials: "include"
+      })
+      if (!response.ok) {
+        setProtectedEndpointAccess("You do not have access")
+      }
+      const result = await response.json();
+
+      setProtectedEndpointAccess(result.message)
 
     } catch (error) {
-      
+      console.error(error)
+    }
+  }
+
+  async function logout() {
+    try {
+      const response = await fetch('http://localhost:2026/logout', {
+        method: "POST",
+        credentials: "include"
+      })
+
+      if (!response.ok) {
+        throw new Error(`Logout failed: ${response.status}`);
+      }
+
+      await checkSessionStatus();
+      await checkProtectedEndpoint();
+
+
+
+    } catch (error) {
+      console.error(error)
     }
   }
 
   useEffect(() => {
     checkSessionStatus();
+    checkProtectedEndpoint();
   }, []);
 
 
@@ -142,6 +178,10 @@ function App() {
         {authOptions && <pre className="counter">{JSON.stringify(authOptions, null, 2)}</pre>}
 
         <p>Session Status: {sessionStatus ?? "Not authenticated"}</p>
+        
+        <p>Protected Endpoint Status: {protectedEndpointAccess}</p>
+
+        {sessionStatus === "Authenticated" && <button onClick={logout}>sign out</button>}
 
         <h6>{}</h6>
       </section>
